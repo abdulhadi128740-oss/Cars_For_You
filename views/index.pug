@@ -1,91 +1,133 @@
 extends layout
+include partials/vehicle-card
 
 block content
-  h1.mb-4 Vehicle Management Dashboard
+  section.hero
+    .container
+      .row.align-items-center.gy-5
+        .col-lg-7
+          p.eyebrow Vehicles, clearly listed
+          h1 Find the right vehicle. Sell without the noise.
+          p.hero-lead Carforyou is a marketplace for cars, bikes, and trucks. Search live listings, compare specifications, and talk to the seller directly.
+          form.hero-search(action="/vehicles" method="GET")
+            label.visually-hidden(for="hero-q") Search by brand or model
+            input#hero-q(type="search" name="q" placeholder="Search brand or model" maxlength="80")
+            button.btn.btn-primary(type="submit") Search vehicles
+          .hero-links
+            a(href="/vehicles?type=Car") Cars
+            a(href="/vehicles?type=Bike") Bikes
+            a(href="/vehicles?type=Truck") Trucks
+            a(href="/vehicles?sort=price_asc") Lowest price
+        .col-lg-5
+          .hero-panel
+            .hero-art(aria-hidden="true")
+              svg(viewBox="0 0 420 240")
+                rect(x="24" y="150" width="372" height="8" rx="4" fill="#e6e8ec")
+                path(d="M70 150l28-46a18 18 0 0 1 16-9h150a18 18 0 0 1 16 8l36 47" fill="#171c26")
+                path(d="M118 104h92l16 28H102l16-28z" fill="#f4f6f8" opacity="0.9")
+                circle(cx="130" cy="154" r="22" fill="#c8102e")
+                circle(cx="130" cy="154" r="9" fill="#171c26")
+                circle(cx="286" cy="154" r="22" fill="#c8102e")
+                circle(cx="286" cy="154" r="9" fill="#171c26")
+            ul.hero-stats
+              li
+                strong= stats.total
+                span Live listings
+              li
+                strong= stats.cars
+                span Cars
+              li
+                strong= stats.bikes
+                span Bikes
 
-  //- 1. Statistics Cards
-  div.row.mb-4
-    div.col-md-3
-      div.card.bg-primary.text-white.text-center.p-3.shadow-sm
-        h6 TOTAL VEHICLES
-        h2= stats.total
-    div.col-md-3
-      div.card.bg-success.text-white.text-center.p-3.shadow-sm
-        h6 CARS
-        h2= stats.cars
-    div.col-md-3
-      div.card.bg-info.text-white.text-center.p-3.shadow-sm
-        h6 BIKES
-        h2= stats.bikes
-    div.col-md-3
-      div.card.bg-warning.text-dark.text-center.p-3.shadow-sm
-        h6 TRUCKS
-        h2= stats.trucks
+  section.section
+    .container
+      .section-head
+        h2 Browse by brand
+        a(href="/vehicles") View all
+      if brands.length
+        .brand-row
+          each brand in brands
+            a.brand-chip(href=`/vehicles?brand=${encodeURIComponent(brand._id)}`)
+              span= brand._id
+              small= brand.count
+      else
+        p.muted Brands will show here as soon as sellers publish listings.
+          |
+          |
+          a(href="/signup") List a vehicle
 
-  //- 2. Chart Section
-  div.row.mb-5
-    div.col-md-6.mx-auto
-      div.card.shadow-sm.p-3
-        h5.text-center.mb-3 Inventory Breakdown
-        canvas#myVehicleChart(width="400" height="200")
-  
-  //- 3. Search and Action Bar
-  div.d-flex.justify-content-between.mb-3
-    form(action="/" method="GET" class="d-flex gap-2")
-      input.form-control(type="text" name="search" placeholder="Search Reg #" value=searched)
-      button.btn.btn-primary(type="submit") Search
-      if searched
-        a.btn.btn-outline-secondary(href="/") Clear
-    a.btn.btn-success(href="/add") + Register Vehicle
+  if featured.length
+    section.section.pt-0
+      .container
+        .section-head
+          h2 Featured vehicles
+          a(href="/vehicles?sort=newest") Newest first
+        .vgrid
+          each vehicle in featured
+            +vehicleCard(vehicle, wishedIds)
 
-  //- 4. Data Table
-  div.table-responsive.shadow-sm
-    table.table.table-bordered.table-striped.align-middle
-      thead.table-dark
-        tr
-          th Photo
-          th Owner
-          th Type
-          th Reg #
-          th Date
-          th Actions
-      tbody
-        if vehicles.length > 0
-          each veh in vehicles
-            tr
-              td
-                img(src='/uploads/' + veh.image width="50" height="50" style="object-fit: cover; border-radius: 5px;")
-              td= veh.ownerName
-              td= veh.vehicleType
-              td= veh.regNumber
-              td= veh.createdAt.toLocaleDateString()
-              td.d-flex.gap-2
-                a.btn.btn-info.btn-sm(href="/service/" + veh._id) 🛠️ Service
-                a.btn.btn-warning.btn-sm(href="/edit/" + veh._id) Edit
-                form(action="/delete/" + veh._id method="POST" onsubmit="return confirm('Are you sure?')")
-                  button.btn.btn-danger.btn-sm(type="submit") Delete
-        else
-          tr
-            td.text-center(colspan="6") No records found.
+  section.section.pt-0
+    .container
+      .section-head
+        h2 Recently added
+        a(href="/vehicles") Browse the marketplace
+      if recent.length
+        .vgrid
+          each vehicle in recent
+            +vehicleCard(vehicle, wishedIds)
+      else if !featured.length
+        .empty-panel
+          h3 No live listings yet
+          p When a seller publishes a vehicle and it is approved, it appears here.
+          a.btn.btn-primary(href="/signup") Start selling
 
-  //- 5. Scripts for Visualization
-  script(src="https://cdn.jsdelivr.net/npm/chart.js")
-  script.
-    const ctx = document.getElementById('myVehicleChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Cars', 'Bikes', 'Trucks'],
-            datasets: [{
-                data: [#{stats.cars}, #{stats.bikes}, #{stats.trucks}],
-                backgroundColor: ['#198754', '#0dcaf0', '#ffc107'],
-                hoverOffset: 4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { position: 'bottom' }
-            }
-        }
-    });
+  section#how.section.band
+    .container
+      h2 How Carforyou works
+      .row.gy-4.mt-1
+        .col-md-4
+          article.step
+            span 01
+            h3 List the vehicle
+            p Sellers add specifications, a price, a city, and up to six photos. New listings stay private until an administrator approves them.
+        .col-md-4
+          article.step
+            span 02
+            h3 Search and compare
+            p Buyers filter by brand, price, year, fuel, transmission, and city, then compare up to three vehicles side by side.
+        .col-md-4
+          article.step
+            span 03
+            h3 Contact the seller
+            p Send an inquiry or open a conversation tied to that listing. Sellers reply from their dashboard, and both sides get an in-app notification.
+
+  section.section
+    .container
+      .row.gy-4
+        .col-md-6
+          article.benefit
+            h2 For buyers
+            ul
+              li Search live listings instead of unsorted ads.
+              li Save vehicles and return to them after logging in again.
+              li Read the seller’s service records when the seller has added them.
+              li Report a listing that looks misleading.
+        .col-md-6
+          article.benefit
+            h2 For sellers
+            ul
+              li Publish cars, bikes, and trucks with multiple photos.
+              li Edit, pause, mark sold, or delete only your own listings.
+              li See views, inquiry counts, and listing status in one dashboard.
+              li Reply to buyers without sharing the conversation publicly.
+
+  section.section.pt-0
+    .container
+      .cta-band
+        div
+          h2 Ready to sell, or still looking?
+          p Create a buyer or seller account. Administrators review new listings before they go live.
+        .cta-actions
+          a.btn.btn-light(href="/vehicles") Browse vehicles
+          a.btn.btn-primary(href="/signup") Create account

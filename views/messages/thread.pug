@@ -1,0 +1,22 @@
+extends layout
+
+block content
+  .container.py-4.narrow
+    p.eyebrow Conversation
+    h1
+      if conversation.vehicle
+        a(href=`/vehicles/${conversation.vehicle._id}`)= [conversation.vehicle.brand, conversation.vehicle.model].filter(Boolean).join(' ') || 'Vehicle'
+      else
+        | Listing unavailable
+    p.muted #{conversation.buyer.name} and #{conversation.seller.name}
+    .thread
+      each message in messages
+        article.message(class=String(message.sender._id) === String(currentUser._id) ? 'mine' : '')
+          strong= message.sender.name
+          p= message.body
+          time= message.createdAt.toLocaleString('en-PK')
+    form.mt-3(action=`/messages/${conversation._id}` method="POST")
+      input(type="hidden" name="_csrf" value=csrf)
+      label.visually-hidden(for="body") Message
+      textarea#body.form-control(name="body" rows="3" required maxlength="2000" placeholder="Write a reply")
+      button.btn.btn-primary.mt-2(type="submit") Send

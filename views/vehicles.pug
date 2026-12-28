@@ -1,0 +1,68 @@
+extends layout
+include partials/vehicle-card
+
+block content
+  .container.py-4
+    .page-head
+      h1 Browse vehicles
+      p #{total} live #{total === 1 ? 'listing' : 'listings'}
+    .row.g-4
+      .col-lg-3
+        form.filter-card(action="/vehicles" method="GET")
+          h2 Filters
+          label(for="q") Brand or model
+          input#q.form-control(type="search" name="q" value=filters.q || '' maxlength="80")
+          label(for="brand") Brand
+          input#brand.form-control(type="text" name="brand" value=filters.brand || '' maxlength="40")
+          label(for="model") Model
+          input#model.form-control(type="text" name="model" value=filters.model || '' maxlength="60")
+          .row.g-2
+            .col-6
+              label(for="minPrice") Min price
+              input#minPrice.form-control(type="number" name="minPrice" min="0" value=filters.minPrice || '')
+            .col-6
+              label(for="maxPrice") Max price
+              input#maxPrice.form-control(type="number" name="maxPrice" min="0" value=filters.maxPrice || '')
+          label(for="year") Year
+          input#year.form-control(type="number" name="year" min="1950" max=yearNow + 1 value=filters.year || '')
+          label(for="fuel") Fuel
+          select#fuel.form-select(name="fuel")
+            option(value="") Any fuel
+            each item in constants.fuels
+              option(value=item selected=(filters.fuel === item))= item
+          label(for="transmission") Transmission
+          select#transmission.form-select(name="transmission")
+            option(value="") Any transmission
+            each item in constants.transmissions
+              option(value=item selected=(filters.transmission === item))= item
+          label(for="location") City
+          input#location.form-control(type="text" name="location" value=filters.location || '' maxlength="60")
+          label(for="type") Type
+          select#type.form-select(name="type")
+            option(value="") Any type
+            each item in constants.vehicleTypes
+              option(value=item selected=(filters.type === item))= item
+          label(for="sort") Sort
+          select#sort.form-select(name="sort")
+            option(value="newest" selected=filters.sort === 'newest') Newest
+            option(value="price_asc" selected=filters.sort === 'price_asc') Price: low to high
+            option(value="price_desc" selected=filters.sort === 'price_desc') Price: high to low
+          button.btn.btn-primary.w-100.mt-3(type="submit") Apply filters
+          a.filter-clear(href="/vehicles") Clear
+      .col-lg-9
+        if vehicles.length
+          .vgrid
+            each vehicle in vehicles
+              +vehicleCard(vehicle, wishedIds)
+          if pages > 1
+            nav.pager(aria-label="Listings pages")
+              if page > 1
+                a(href=`/vehicles${qs({ page: page - 1 })}`) Previous
+              span Page #{page} of #{pages}
+              if page < pages
+                a(href=`/vehicles${qs({ page: page + 1 })}`) Next
+        else
+          .empty-panel
+            h2 No vehicles match these filters
+            p Try a broader brand, city, or price range.
+            a.btn.btn-primary(href="/vehicles") Clear filters

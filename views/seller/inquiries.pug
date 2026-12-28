@@ -1,0 +1,42 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head
+      h1 Buyer inquiries
+      p Reply from here. The buyer gets an in-app notification.
+    if inquiries.length
+      .stack
+        each inquiry in inquiries
+          article.panel
+            .panel-top
+              h2
+                a(href=`/vehicles/${inquiry.vehicle}`)= inquiry.vehicleTitle
+              span.pill(class=`pill-${inquiry.status}`)= inquiry.status
+            p.muted.mb-2
+              = inquiry.buyer && inquiry.buyer.name ? inquiry.buyer.name : 'Buyer'
+              if inquiry.buyer && inquiry.buyer.city
+                |  · #{inquiry.buyer.city}
+              if inquiry.phone
+                |  · #{inquiry.phone}
+            p= inquiry.message
+            if inquiry.reply
+              .reply
+                strong Your reply
+                p.mb-0= inquiry.reply
+            if inquiry.status !== 'closed'
+              form.mt-3(action=`/seller/inquiries/${inquiry._id}` method="POST")
+                input(type="hidden" name="_csrf" value=csrf)
+                label(for=`reply-${inquiry._id}`) Reply
+                textarea.form-control(id=`reply-${inquiry._id}` name="reply" rows="3" maxlength="2000" required minlength="2")
+                .d-flex.gap-2.mt-2
+                  button.btn.btn-primary.btn-sm(type="submit") Send reply
+              form.mt-2(action=`/seller/inquiries/${inquiry._id}` method="POST")
+                input(type="hidden" name="_csrf" value=csrf)
+                input(type="hidden" name="action" value="close")
+                button.btn.btn-quiet.btn-sm(type="submit" data-noload) Close inquiry
+            p.muted.mb-0.mt-2= inquiry.createdAt.toLocaleString('en-PK')
+    else
+      .empty-panel
+        h2 No inquiries yet
+        p Buyers can contact you from a live listing.

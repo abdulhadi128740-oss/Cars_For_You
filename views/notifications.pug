@@ -1,0 +1,22 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head.d-flex.justify-content-between.align-items-end.gap-3
+      div
+        h1 Notifications
+        p Inquiries, replies, messages, and listing decisions.
+      if notifications.length
+        form(action="/notifications/read" method="POST")
+          input(type="hidden" name="_csrf" value=csrf)
+          button.btn.btn-quiet.btn-sm(type="submit") Mark all read
+    if notifications.length
+      .stack
+        each note in notifications
+          a.panel.note(href=`/notifications/${note._id}` class=note.read ? 'is-read' : '')
+            strong= note.text
+            span= note.createdAt.toLocaleString('en-PK')
+    else
+      .empty-panel
+        h2 No notifications
+        p Seller replies and new inquiries will show up here.

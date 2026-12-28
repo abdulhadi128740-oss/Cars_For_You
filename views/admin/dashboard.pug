@@ -1,0 +1,39 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head
+      h1 Admin
+      p Review people, listings, and reports. Seller tools stay on seller accounts.
+    .stat-grid
+      article
+        span Users
+        strong= stats.users
+      article
+        span Listings
+        strong= stats.listings
+      article
+        span Pending
+        strong= stats.pending
+      article
+        span Open reports
+        strong= stats.reports
+      article
+        span Inquiries
+        strong= stats.inquiries
+    .admin-links
+      a.btn.btn-primary(href="/admin/listings") Review listings
+      a.btn.btn-quiet(href="/admin/users") Manage users
+      a.btn.btn-quiet(href="/admin/reports") Reports and contact
+    h2.mt-4 Waiting for review
+    if recent.length
+      .stack
+        each vehicle in recent
+          article.listing-row
+            img(src=coverUrl(vehicle) alt="")
+            div
+              h3= [vehicle.brand, vehicle.model].filter(Boolean).join(' ')
+              p.mb-0.muted= vehicle.seller ? `${vehicle.seller.name} · ${vehicle.seller.email || ''}` : 'No seller'
+            a.btn.btn-quiet.btn-sm(href=`/vehicles/${vehicle._id}`) Open
+    else
+      p.muted No listings are waiting.

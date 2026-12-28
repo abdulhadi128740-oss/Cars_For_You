@@ -1,0 +1,27 @@
+footer.site-footer
+  .container
+    .row.gy-4
+      .col-md-4
+        .footer-brand Carforyou
+        p A marketplace for people buying and selling vehicles, with listings, inquiries, and service records in one place.
+      .col-6.col-md-2
+        h2 Browse
+        a(href="/vehicles") All vehicles
+        a(href="/vehicles?type=Car") Cars
+        a(href="/vehicles?type=Bike") Bikes
+        a(href="/vehicles?type=Truck") Trucks
+      .col-6.col-md-3
+        h2 Marketplace
+        a(href="/signup") Sell a vehicle
+        a(href="/compare") Compare
+        a(href="/about") About
+        a(href="/contact") Contact
+      .col-md-3
+        h2 Account
+        if currentUser
+          a(href="/profile") Profile
+          a(href="/wishlist") Wishlist
+        else
+          a(href="/login") Log in
+          a(href="/signup") Create account
+    p.footer-note © #{yearNow} Carforyou. Asking prices are set by sellers. Estimates are calculated only from similar live listings.

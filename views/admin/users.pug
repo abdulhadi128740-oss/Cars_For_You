@@ -1,0 +1,42 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head
+      h1 Users
+      p Buyer and seller accounts can be suspended or switched. Administrator accounts are not edited here.
+    form.filter-inline(action="/admin/users" method="GET")
+      label.visually-hidden(for="q") Search users
+      input#q.form-control(type="search" name="q" value=q || '' placeholder="Name or email")
+      button.btn.btn-primary(type="submit") Search
+    .table-responsive.mt-3
+      table.table.align-middle
+        thead
+          tr
+            th Name
+            th Email
+            th Role
+            th City
+            th Status
+            th
+        tbody
+          each person in people
+            tr
+              td= person.name || person.username
+              td= person.email || '—'
+              td= person.role
+              td= person.city || '—'
+              td= person.active === false ? 'Suspended' : 'Active'
+              td
+                if person.role !== 'admin' && String(person._id) !== String(currentUser._id)
+                  form.inline-actions(action=`/admin/users/${person._id}` method="POST")
+                    input(type="hidden" name="_csrf" value=csrf)
+                    select.form-select.form-select-sm(name="role")
+                      option(value="buyer" selected=person.role === 'buyer') Buyer
+                      option(value="seller" selected=person.role === 'seller') Seller
+                    select.form-select.form-select-sm(name="active")
+                      option(value="true" selected=person.active !== false) Active
+                      option(value="false" selected=person.active === false) Suspended
+                    button.btn.btn-quiet.btn-sm(type="submit") Save
+                else
+                  span.muted Protected

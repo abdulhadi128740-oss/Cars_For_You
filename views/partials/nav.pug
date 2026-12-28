@@ -1,0 +1,45 @@
+header.site-header
+  nav.navbar.navbar-expand-lg
+    .container
+      a.navbar-brand(href="/")
+        span.logo-mark(aria-hidden="true")
+          svg(viewBox="0 0 32 32" width="28" height="28")
+            rect(width="32" height="32" rx="8" fill="#c8102e")
+            path(d="M6 19.2h20l-2.1-6a2 2 0 0 0-1.9-1.3H10a2 2 0 0 0-1.9 1.3L6 19.2z" fill="#fff")
+            circle(cx="11" cy="20.6" r="1.7" fill="#14181f")
+            circle(cx="21" cy="20.6" r="1.7" fill="#14181f")
+        span Carforyou
+      button.navbar-toggler(type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="Open menu")
+        span.navbar-toggler-icon
+      #site-nav.collapse.navbar-collapse
+        ul.navbar-nav.me-auto
+          li.nav-item: a.nav-link(href="/vehicles" class=currentPath === '/vehicles' ? 'active' : '') Browse
+          li.nav-item: a.nav-link(href="/compare") Compare#{compareCount ? ` (${compareCount})` : ''}
+          li.nav-item: a.nav-link(href="/#how") How it works
+          li.nav-item: a.nav-link(href="/about") About
+        ul.navbar-nav.ms-auto.align-items-lg-center.gap-lg-1
+          if currentUser
+            if currentUser.role === 'seller'
+              li.nav-item: a.nav-link(href="/seller") Dashboard
+            if currentUser.role === 'admin'
+              li.nav-item: a.nav-link(href="/admin") Admin
+            li.nav-item: a.nav-link(href="/wishlist") Saved
+            li.nav-item: a.nav-link(href="/inquiries") Inquiries
+            li.nav-item: a.nav-link(href="/messages") Messages
+            li.nav-item
+              a.nav-link.icon-link(href="/notifications" aria-label="Notifications")
+                i.bi.bi-bell
+                if unread
+                  span.badge-count= unread
+            li.nav-item.dropdown
+              button.nav-link.dropdown-toggle.account-toggle(type="button" data-bs-toggle="dropdown" aria-expanded="false")
+                = currentUser.name || 'Account'
+              ul.dropdown-menu.dropdown-menu-end
+                li: a.dropdown-item(href="/profile") Profile
+                li
+                  form(action="/logout" method="POST")
+                    input(type="hidden" name="_csrf" value=csrf)
+                    button.dropdown-item(type="submit") Log out
+          else
+            li.nav-item: a.nav-link(href="/login") Log in
+            li.nav-item: a.btn.btn-primary.btn-sm.ms-lg-2(href="/signup") Create account

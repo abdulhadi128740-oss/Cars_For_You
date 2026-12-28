@@ -1,0 +1,25 @@
+extends layout
+include partials/errors
+
+block content
+  .container.py-4
+    .auth-card.mx-auto
+      h1 Your profile
+      p.muted Signed in as #{currentUser.email || currentUser.username}. Role: #{currentUser.role}.
+      include partials/errors
+      form(action="/profile" method="POST")
+        input(type="hidden" name="_csrf" value=csrf)
+        label(for="name") Name
+        input#name.form-control(type="text" name="name" required minlength="2" maxlength="60" value=values.name)
+        label(for="city") City
+        input#city.form-control(type="text" name="city" maxlength="60" value=values.city)
+        label(for="phone") Phone
+        input#phone.form-control(type="tel" name="phone" maxlength="20" value=values.phone)
+        h2.h6.mt-4 Change password
+        label(for="currentPassword") Current password
+        input#currentPassword.form-control(type="password" name="currentPassword" autocomplete="current-password" maxlength="72")
+        label(for="newPassword") New password
+        input#newPassword.form-control(type="password" name="newPassword" autocomplete="new-password" maxlength="72")
+        label(for="confirm") Confirm new password
+        input#confirm.form-control(type="password" name="confirm" autocomplete="new-password" maxlength="72")
+        button.btn.btn-primary.mt-3(type="submit") Save profile

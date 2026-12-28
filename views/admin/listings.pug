@@ -1,0 +1,36 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head
+      h1 Listings
+      p Approve trustworthy listings. Reject or remove ones that should stay off the marketplace.
+    .admin-links
+      each item in ['pending', 'approved', 'rejected', 'removed', 'all']
+        a.btn(href=`/admin/listings?status=${item}` class=status === item ? 'btn-primary' : 'btn-quiet')= item
+    if vehicles.length
+      .stack.mt-3
+        each vehicle in vehicles
+          article.listing-row
+            img(src=coverUrl(vehicle) alt="")
+            div
+              h3
+                a(href=`/vehicles/${vehicle._id}`)= [vehicle.modelYear, vehicle.brand, vehicle.model].filter(Boolean).join(' ')
+              p.mb-1= formatPrice(vehicle.price)
+              p.muted.mb-0
+                = vehicle.seller ? vehicle.seller.name : 'No seller'
+                |
+                | · #{vehicle.location || 'No city'} · #{vehicle.listingStatus}
+                if vehicle.featured
+                  |  · Featured
+            form.listing-actions(action=`/admin/listings/${vehicle._id}` method="POST")
+              input(type="hidden" name="_csrf" value=csrf)
+              input(type="hidden" name="status" value=status)
+              button.btn.btn-primary.btn-sm(type="submit" name="action" value="approve") Approve
+              button.btn.btn-quiet.btn-sm(type="submit" name="action" value="reject") Reject
+              button.btn.btn-quiet.btn-sm(type="submit" name="action" value="remove") Remove
+              button.btn.btn-quiet.btn-sm(type="submit" name="action" value="feature")= vehicle.featured ? 'Unfeature' : 'Feature'
+    else
+      .empty-panel
+        h2 Nothing in this queue
+        p Try another status filter.

@@ -1,0 +1,86 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head.d-flex.justify-content-between.align-items-end.flex-wrap.gap-3
+      div
+        h1 Seller dashboard
+        p Listings, views, and buyer inquiries for #{currentUser.name}.
+      a.btn.btn-primary(href="/seller/vehicles/new") Add a vehicle
+    .stat-grid
+      article
+        span Listings
+        strong= stats.total
+      article
+        span Live
+        strong= stats.live
+      article
+        span Pending review
+        strong= stats.pending
+      article
+        span Off market
+        strong= stats.inactive
+      article
+        span Views
+        strong= formatNumber(stats.views || 0)
+      article
+        span Open inquiries
+        strong= stats.openInquiries
+    .row.g-4.mt-1
+      .col-lg-4
+        .panel
+          h2 Inventory
+          canvas#inventoryChart(width="300" height="180" data-cars=stats.cars data-bikes=stats.bikes data-trucks=stats.trucks)
+      .col-lg-8
+        .panel
+          h2 Recent inquiries
+          if inquiries.length
+            ul.compact
+              each inquiry in inquiries
+                li
+                  strong= inquiry.vehicleTitle
+                  span= inquiry.buyer && inquiry.buyer.name ? inquiry.buyer.name : 'Buyer'
+                  span.pill(class=`pill-${inquiry.status}`)= inquiry.status
+            a(href="/seller/inquiries") Open inquiry inbox
+          else
+            p.muted.mb-0 Inquiries from buyers will appear here.
+    h2.mt-4 Your listings
+    if listings.length
+      .stack
+        each vehicle in listings
+          article.listing-row
+            img(src=coverUrl(vehicle) alt="")
+            div
+              h3
+                a(href=`/vehicles/${vehicle._id}`)= [vehicle.brand, vehicle.model].filter(Boolean).join(' ') || 'Untitled listing'
+              p.mb-1= formatPrice(vehicle.price)
+              p.muted.mb-0 #{vehicle.views || 0} views · #{vehicle.location || 'No city'}
+            .listing-meta
+              span.pill(class=`pill-${vehicle.listingStatus}`)= vehicle.listingStatus
+              span.pill= vehicle.availability
+            .listing-actions
+              a.btn.btn-quiet.btn-sm(href=`/seller/vehicles/${vehicle._id}/edit`) Edit
+              a.btn.btn-quiet.btn-sm(href=`/service/${vehicle._id}`) Service
+              if vehicle.availability !== 'inactive'
+                form(action=`/seller/vehicles/${vehicle._id}/availability` method="POST")
+                  input(type="hidden" name="_csrf" value=csrf)
+                  input(type="hidden" name="availability" value="inactive")
+                  button.btn.btn-quiet.btn-sm(type="submit") Deactivate
+              if vehicle.availability !== 'available'
+                form(action=`/seller/vehicles/${vehicle._id}/availability` method="POST")
+                  input(type="hidden" name="_csrf" value=csrf)
+                  input(type="hidden" name="availability" value="available")
+                  button.btn.btn-quiet.btn-sm(type="submit") Mark available
+              if vehicle.availability !== 'sold'
+                form(action=`/seller/vehicles/${vehicle._id}/availability` method="POST")
+                  input(type="hidden" name="_csrf" value=csrf)
+                  input(type="hidden" name="availability" value="sold")
+                  button.btn.btn-quiet.btn-sm(type="submit") Mark sold
+              form(action=`/seller/vehicles/${vehicle._id}/delete` method="POST" data-confirm="Delete this listing permanently?")
+                input(type="hidden" name="_csrf" value=csrf)
+                button.btn.btn-danger.btn-sm(type="submit") Delete
+    else
+      .empty-panel
+        h2 No listings yet
+        p Add a vehicle with photos and specifications. It goes live after approval unless auto-approval is enabled.
+        a.btn.btn-primary(href="/seller/vehicles/new") Add a vehicle

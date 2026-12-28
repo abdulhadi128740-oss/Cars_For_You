@@ -1,0 +1,40 @@
+mixin vehicleCard(v, savedIds)
+  article.vcard
+    a.vcard-media(href=`/vehicles/${v._id}`)
+      img(src=coverUrl(v) alt=(v.brand && v.model) ? `${v.brand} ${v.model}` : 'Vehicle photo')
+      if v.condition
+        span.vcard-flag= v.condition
+    .vcard-body
+      .vcard-title
+        h3
+          = (v.brand && v.model) ? `${v.brand} ${v.model}` : (v.ownerName || 'Vehicle')
+        strong= formatPrice(v.price)
+      p.vcard-meta
+        = [v.modelYear, v.vehicleType].filter(Boolean).join(' · ') || 'Details on request'
+      ul.vcard-specs
+        li
+          i.bi.bi-speedometer2(aria-hidden="true")
+          span= (v.mileage != null && v.mileage !== '') ? `${formatNumber(v.mileage)} km` : '—'
+        li
+          i.bi.bi-fuel-pump(aria-hidden="true")
+          span= v.fuelType || '—'
+        li
+          i.bi.bi-gear(aria-hidden="true")
+          span= v.transmission || '—'
+        li
+          i.bi.bi-geo-alt(aria-hidden="true")
+          span= v.location || '—'
+      .vcard-actions
+        a.btn.btn-primary.btn-sm(href=`/vehicles/${v._id}`) View details
+        if currentUser
+          form(action=`/wishlist/${v._id}` method="POST")
+            input(type="hidden" name="_csrf" value=csrf)
+            input(type="hidden" name="returnTo" value=returnTo)
+            button.btn.btn-quiet.btn-sm(type="submit")= savedIds && savedIds.indexOf(String(v._id)) !== -1 ? 'Saved' : 'Save'
+        else
+          a.btn.btn-quiet.btn-sm(href=`/login?next=/vehicles/${v._id}`) Save
+        form(action="/compare" method="POST")
+          input(type="hidden" name="_csrf" value=csrf)
+          input(type="hidden" name="vehicleId" value=v._id)
+          input(type="hidden" name="returnTo" value=returnTo)
+          button.btn.btn-quiet.btn-sm(type="submit")= compareIds && compareIds.indexOf(String(v._id)) !== -1 ? 'Added' : 'Compare'

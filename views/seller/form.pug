@@ -1,0 +1,79 @@
+extends layout
+include ../partials/errors
+
+block content
+  .container.py-4
+    .auth-card.form-wide
+      h1= title
+      p.muted Photos stay on the server as files. Registration numbers are stored for your records and are not shown on the public listing.
+      include ../partials/errors
+      form(action=formAction method="POST" enctype="multipart/form-data")
+        input(type="hidden" name="_csrf" value=csrf)
+        .row.g-3
+          .col-md-6
+            label(for="brand") Brand
+            input#brand.form-control(type="text" name="brand" required maxlength="40" value=values.brand)
+          .col-md-6
+            label(for="model") Model
+            input#model.form-control(type="text" name="model" required maxlength="60" value=values.model)
+          .col-md-4
+            label(for="vehicleType") Type
+            select#vehicleType.form-select(name="vehicleType" required)
+              each item in constants.vehicleTypes
+                option(value=item selected=values.vehicleType === item)= item
+          .col-md-4
+            label(for="modelYear") Year
+            input#modelYear.form-control(type="number" name="modelYear" required min="1950" max=yearNow + 1 value=values.modelYear)
+          .col-md-4
+            label(for="price") Asking price (Rs)
+            input#price.form-control(type="number" name="price" required min="1" step="1" value=values.price)
+          .col-md-4
+            label(for="mileage") Mileage (km)
+            input#mileage.form-control(type="number" name="mileage" required min="0" step="1" value=values.mileage)
+          .col-md-4
+            label(for="fuelType") Fuel
+            select#fuelType.form-select(name="fuelType" required)
+              option(value="" disabled selected=!values.fuelType) Choose
+              each item in constants.fuels
+                option(value=item selected=values.fuelType === item)= item
+          .col-md-4
+            label(for="transmission") Transmission
+            select#transmission.form-select(name="transmission" required)
+              option(value="" disabled selected=!values.transmission) Choose
+              each item in constants.transmissions
+                option(value=item selected=values.transmission === item)= item
+          .col-md-4
+            label(for="condition") Condition
+            select#condition.form-select(name="condition" required)
+              option(value="" disabled selected=!values.condition) Choose
+              each item in constants.conditions
+                option(value=item selected=values.condition === item)= item
+          .col-md-4
+            label(for="engineCapacity") Engine capacity
+            input#engineCapacity.form-control(type="text" name="engineCapacity" maxlength="30" placeholder="1800 cc" value=values.engineCapacity)
+          .col-md-4
+            label(for="location") City
+            input#location.form-control(type="text" name="location" required maxlength="60" value=values.location)
+          .col-12
+            label(for="description") Description
+            textarea#description.form-control(name="description" rows="5" required minlength="10" maxlength="4000")= values.description
+          .col-md-6
+            label(for="regNumber") Registration (private)
+            input#regNumber.form-control(type="text" name="regNumber" maxlength="20" value=values.regNumber)
+          .col-12
+            label(for="images") Photos
+            input#images.form-control(type="file" name="images" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple data-preview required=!vehicle)
+            p.field-hint JPG, PNG, or WebP. Up to 6 photos, 3 MB each.
+            #preview-box.preview-box(data-preview-box)
+        if vehicle && vehicle.images && vehicle.images.length
+          fieldset.current-photos
+            legend Current photos
+            each name in vehicle.images
+              label.photo-check
+                img(src=uploadUrl(name) alt="")
+                span
+                  input(type="checkbox" name="removeImages" value=name)
+                  |  Remove
+        .d-flex.gap-2.mt-4
+          button.btn.btn-primary(type="submit")= vehicle ? 'Save changes' : 'Submit listing'
+          a.btn.btn-quiet(href="/seller") Cancel

@@ -1,0 +1,26 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head
+      h1 Your inquiries
+      p Messages you sent to sellers, and any replies.
+    if inquiries.length
+      .stack
+        each inquiry in inquiries
+          article.panel
+            .panel-top
+              h2
+                a(href=`/vehicles/${inquiry.vehicle}`)= inquiry.vehicleTitle
+              span.pill(class=`pill-${inquiry.status}`)= inquiry.status
+            p= inquiry.message
+            if inquiry.reply
+              .reply
+                strong Seller reply
+                p.mb-0= inquiry.reply
+            p.muted.mb-0= inquiry.createdAt.toLocaleString('en-PK')
+    else
+      .empty-panel
+        h2 No inquiries yet
+        p When you contact a seller, the conversation record appears here.
+        a.btn.btn-primary(href="/vehicles") Find a vehicle

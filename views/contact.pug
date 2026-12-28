@@ -1,21 +1,21 @@
 extends layout
+include partials/errors
 
 block content
-  div.container.mt-5
-    div.row.justify-content-center
-      div.col-md-6
-        div.card.shadow
-          div.card-body.p-5
-            h2.text-center Contact Support
-            p.text-center.text-muted Have questions? Send us a message.
-            form
-              div.mb-3
-                label.form-label Full Name
-                input.form-control(type="text" placeholder="Enter your name")
-              div.mb-3
-                label.form-label Email Address
-                input.form-control(type="email" placeholder="email@example.com")
-              div.mb-3
-                label.form-label Message
-                textarea.form-control(rows="4" placeholder="How can we help?")
-              button.btn.btn-primary.w-100(type="button" onclick="alert('Thank you! We will contact you soon.')") Send Message
+  .container.py-5
+    .auth-card.mx-auto
+      h1 Contact
+      p.muted Questions about the marketplace are stored for an administrator. This form does not create a vehicle inquiry.
+      include partials/errors
+      form(action="/contact" method="POST")
+        input(type="hidden" name="_csrf" value=csrf)
+        .hp(aria-hidden="true")
+          label Company
+          input(type="text" name="company" tabindex="-1" autocomplete="off")
+        label(for="name") Name
+        input#name.form-control(type="text" name="name" required maxlength="60" value=values.name || '')
+        label(for="email") Email
+        input#email.form-control(type="email" name="email" required maxlength="120" value=values.email || '')
+        label(for="message") Message
+        textarea#message.form-control(name="message" rows="5" required minlength="10" maxlength="2000")= values.message || ''
+        button.btn.btn-primary.mt-3(type="submit") Send message

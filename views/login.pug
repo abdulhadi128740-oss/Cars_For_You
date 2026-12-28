@@ -1,15 +1,21 @@
 extends layout
+include partials/errors
+
 block content
-  div.row.justify-content-center
-    div.col-md-4
-      h2 Admin Login
+  .auth-wrap
+    .auth-card
+      p.eyebrow Welcome back
+      h1 Log in
+      p.muted Use the email you registered with. Older accounts can still use their username.
+      include partials/errors
       form(action="/login" method="POST")
-        div.mb-3
-          label Username
-          input.form-control(type="text" name="username" required)
-        div.mb-3
-          label Password
-          input.form-control(type="password" name="password" required)
-        button.btn.btn-primary.w-100(type="submit") Login
-        p.mt-3 Don't have an account? 
-          a(href="/signup") Signup
+        input(type="hidden" name="_csrf" value=csrf)
+        input(type="hidden" name="next" value=next || '')
+        label(for="identity") Email or username
+        input#identity.form-control(type="text" name="identity" required maxlength="120" autocomplete="username" value=identity || '')
+        label(for="password") Password
+        input#password.form-control(type="password" name="password" required maxlength="72" autocomplete="current-password")
+        button.btn.btn-primary.w-100.mt-3(type="submit") Log in
+      p.auth-switch New to Carforyou?
+        |
+        a(href="/signup") Create an account

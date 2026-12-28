@@ -1,0 +1,23 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head
+      h1 Messages
+      p Conversations stay between you and the other person on that listing.
+    if conversations.length
+      .stack
+        each conversation in conversations
+          - const other = String(conversation.buyer._id) === String(currentUser._id) ? conversation.seller : conversation.buyer
+          a.panel.note(href=`/messages/${conversation._id}`)
+            strong
+              = other && other.name ? other.name : 'Member'
+              |
+              | ·
+              |
+              = conversation.vehicle ? [conversation.vehicle.brand, conversation.vehicle.model].filter(Boolean).join(' ') : 'Listing removed'
+            span= conversation.lastMessageAt.toLocaleString('en-PK')
+    else
+      .empty-panel
+        h2 No conversations
+        p Open a vehicle and send a message to the seller.

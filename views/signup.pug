@@ -1,13 +1,40 @@
 extends layout
+include partials/errors
+
 block content
-  div.row.justify-content-center
-    div.col-md-4
-      h2 Create Admin Account
+  .auth-wrap
+    .auth-card
+      p.eyebrow Join the marketplace
+      h1 Create an account
+      p.muted Buyers can save vehicles and contact sellers. Sellers can publish listings. Administrator access is issued separately.
+      include partials/errors
       form(action="/signup" method="POST")
-        div.mb-3
-          label Username
-          input.form-control(type="text" name="username" required)
-        div.mb-3
-          label Password
-          input.form-control(type="password" name="password" required)
-        button.btn.btn-success.w-100(type="submit") Register Admin
+        input(type="hidden" name="_csrf" value=csrf)
+        .hp(aria-hidden="true")
+          label Company
+          input(type="text" name="company" tabindex="-1" autocomplete="off")
+        label(for="name") Full name
+        input#name.form-control(type="text" name="name" required minlength="2" maxlength="60" autocomplete="name" value=values.name || '')
+        label(for="email") Email
+        input#email.form-control(type="email" name="email" required maxlength="120" autocomplete="email" value=values.email || '')
+        label(for="city") City (optional)
+        input#city.form-control(type="text" name="city" maxlength="60" autocomplete="address-level2" value=values.city || '')
+        label(for="phone") Phone (optional)
+        input#phone.form-control(type="tel" name="phone" maxlength="20" autocomplete="tel" value=values.phone || '')
+        fieldset.role-choice
+          legend I want to
+          label
+            input(type="radio" name="role" value="buyer" checked=values.role !== 'seller')
+            span Buy vehicles
+          label
+            input(type="radio" name="role" value="seller" checked=values.role === 'seller')
+            span Sell vehicles
+        label(for="password") Password
+        input#password.form-control(type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password")
+        p.field-hint At least 8 characters, with a letter and a number.
+        label(for="confirm") Confirm password
+        input#confirm.form-control(type="password" name="confirm" required minlength="8" maxlength="72" autocomplete="new-password")
+        button.btn.btn-primary.w-100.mt-3(type="submit") Create account
+      p.auth-switch Already registered?
+        |
+        a(href="/login") Log in

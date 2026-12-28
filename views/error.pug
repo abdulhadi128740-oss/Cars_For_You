@@ -1,0 +1,8 @@
+extends layout
+
+block content
+  .container.py-5
+    .empty-panel
+      h1= title || 'Something went wrong'
+      p= message
+      a.btn.btn-primary(href="/") Back to Carforyou

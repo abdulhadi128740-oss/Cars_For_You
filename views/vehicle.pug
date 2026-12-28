@@ -1,0 +1,159 @@
+extends layout
+include partials/vehicle-card
+
+block content
+  .container.py-4
+    - const photos = (vehicle.images && vehicle.images.length ? vehicle.images : [vehicle.image]).filter(Boolean)
+    - const gallery = photos.length ? photos.map(uploadUrl) : ['/img/placeholder.svg']
+    .row.g-4
+      .col-lg-7
+        .gallery
+          img.gallery-main(data-gallery-main src=gallery[0] alt=(vehicle.brand && vehicle.model) ? `${vehicle.brand} ${vehicle.model}` : 'Vehicle photo')
+          if gallery.length > 1
+            .thumbs
+              each photo in gallery
+                button(type="button" data-gallery-src=photo aria-label="Show photo")
+                  img(src=photo alt="")
+        if vehicle.description
+          section.detail-block
+            h2 Description
+            p= vehicle.description
+        if history.length
+          section.detail-block
+            h2 Service records
+            ul.service-list
+              each item in history
+                li
+                  strong= item.serviceType
+                  span= item.date.toLocaleDateString('en-PK')
+                  span= formatPrice(item.cost)
+                  if item.description
+                    em= item.description
+            a(href=`/service/${vehicle._id}`) Open the full service history
+      .col-lg-5
+        .buy-box
+          if vehicle.listingStatus && vehicle.listingStatus !== 'approved'
+            p.status-note This listing is #{vehicle.listingStatus} and is not public.
+          else if vehicle.availability && vehicle.availability !== 'available'
+            p.status-note This listing is marked #{vehicle.availability}.
+          p.eyebrow= vehicle.location || 'Location not listed'
+          h1
+            = [vehicle.modelYear, vehicle.brand, vehicle.model].filter(Boolean).join(' ') || 'Vehicle'
+          p.price-lg= formatPrice(vehicle.price)
+          dl.spec-list
+            if vehicle.brand
+              div
+                dt Brand
+                dd= vehicle.brand
+            if vehicle.model
+              div
+                dt Model
+                dd= vehicle.model
+            if vehicle.modelYear
+              div
+                dt Year
+                dd= vehicle.modelYear
+            if vehicle.mileage != null && vehicle.mileage !== ''
+              div
+                dt Mileage
+                dd #{formatNumber(vehicle.mileage)} km
+            if vehicle.engineCapacity
+              div
+                dt Engine
+                dd= vehicle.engineCapacity
+            if vehicle.fuelType
+              div
+                dt Fuel
+                dd= vehicle.fuelType
+            if vehicle.transmission
+              div
+                dt Transmission
+                dd= vehicle.transmission
+            if vehicle.condition
+              div
+                dt Condition
+                dd= vehicle.condition
+            if vehicle.vehicleType
+              div
+                dt Type
+                dd= vehicle.vehicleType
+            if vehicle.location
+              div
+                dt Location
+                dd= vehicle.location
+          if estimate
+            .estimate
+              h2 Marketplace estimate
+              if estimate.enough
+                p Similar #{vehicle.brand} #{vehicle.model} listings from #{vehicle.modelYear - 2}–#{vehicle.modelYear + 2} have a median asking price of #{formatPrice(estimate.median)}.
+                p.small The range on Carforyou is #{formatPrice(estimate.low)} to #{formatPrice(estimate.high)}, from #{estimate.count} listings. This is not an appraisal and it is separate from the seller’s asking price.
+              else
+                p There are not enough similar live listings to estimate a price. The figure above is only the seller’s asking price.
+          .buy-actions
+            if currentUser && !isOwner && vehicle.seller
+              form(action=`/wishlist/${vehicle._id}` method="POST")
+                input(type="hidden" name="_csrf" value=csrf)
+                input(type="hidden" name="returnTo" value=returnTo)
+                button.btn.btn-quiet(type="submit")= saved ? 'Saved' : 'Save to wishlist'
+            else if !currentUser
+              a.btn.btn-quiet(href=`/login?next=/vehicles/${vehicle._id}`) Save to wishlist
+            form(action="/compare" method="POST")
+              input(type="hidden" name="_csrf" value=csrf)
+              input(type="hidden" name="vehicleId" value=vehicle._id)
+              input(type="hidden" name="returnTo" value=returnTo)
+              button.btn.btn-quiet(type="submit") Compare
+            if isOwner
+              a.btn.btn-primary(href=`/seller/vehicles/${vehicle._id}/edit`) Edit listing
+          if vehicle.seller && !isOwner
+            .seller-box
+              h2 Seller
+              p.mb-1
+                strong= vehicle.seller.name || 'Seller'
+              if vehicle.seller.city
+                p.muted.mb-1= vehicle.seller.city
+              p.muted.mb-0 Member since #{vehicle.seller.createdAt.getFullYear()}
+          else if !vehicle.seller
+            p.muted Seller details are not attached to this older record.
+
+        if currentUser && !isOwner && vehicle.seller && (!vehicle.availability || vehicle.availability === 'available') && (!vehicle.listingStatus || vehicle.listingStatus === 'approved')
+          section#contact.detail-block
+            h2 Contact seller
+            form(action=`/vehicles/${vehicle._id}/inquiries` method="POST")
+              input(type="hidden" name="_csrf" value=csrf)
+              label(for="message") Inquiry
+              textarea#message.form-control(name="message" rows="4" required minlength="10" maxlength="2000" placeholder="Ask about condition, paperwork, or viewing.")
+              label(for="phone") Phone (optional)
+              input#phone.form-control(type="tel" name="phone" maxlength="20" value=currentUser.phone || '')
+              button.btn.btn-primary.mt-3(type="submit") Send inquiry
+            form.mt-3(action=`/vehicles/${vehicle._id}/messages` method="POST")
+              input(type="hidden" name="_csrf" value=csrf)
+              label(for="chat") Or start a conversation
+              textarea#chat.form-control(name="body" rows="3" required maxlength="2000" placeholder="Write the first message.")
+              button.btn.btn-quiet.mt-3(type="submit") Send message
+          if currentUser.role !== 'admin'
+            details#report.detail-block
+              summary Report this listing
+              form(action=`/vehicles/${vehicle._id}/reports` method="POST")
+                input(type="hidden" name="_csrf" value=csrf)
+                label(for="reason") Reason
+                select#reason.form-select(name="reason" required)
+                  option(value="") Choose a reason
+                  each reason in constants.reportReasons
+                    option(value=reason)= reason
+                label(for="details") Details
+                textarea#details.form-control(name="details" rows="3" required minlength="10" maxlength="1000")
+                button.btn.btn-quiet.mt-3(type="submit") Submit report
+        else if !currentUser && vehicle.seller
+          .detail-block
+            h2 Contact seller
+            p Log in with a buyer or seller account to send an inquiry.
+            a.btn.btn-primary(href=`/login?next=/vehicles/${vehicle._id}`) Log in
+
+    if related.length
+      section.section.px-0
+        .section-head
+          h2 More from #{vehicle.brand}
+          a(href=`/vehicles?brand=${encodeURIComponent(vehicle.brand)}`) See brand
+        .vgrid
+          each item in related
+            +vehicleCard(item, wishedIds)

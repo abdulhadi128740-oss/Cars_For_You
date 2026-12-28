@@ -1,0 +1,45 @@
+extends layout
+
+block content
+  .container.py-4
+    h1 Reports
+    if reports.length
+      .stack.mt-3
+        each report in reports
+          article.panel
+            .panel-top
+              h2= report.vehicleTitle || 'Listing'
+              span.pill(class=report.status === 'open' ? 'pill-open' : 'pill-closed')= report.status
+            p
+              strong= report.reason
+              |
+              | — #{report.details}
+            p.muted
+              = report.reporter ? report.reporter.name : 'Member'
+              |
+              | · #{report.createdAt.toLocaleString('en-PK')}
+            .d-flex.gap-2
+              a.btn.btn-quiet.btn-sm(href=`/vehicles/${report.vehicle}`) Open listing
+              if report.status === 'open'
+                form(action=`/admin/reports/${report._id}/resolve` method="POST")
+                  input(type="hidden" name="_csrf" value=csrf)
+                  button.btn.btn-primary.btn-sm(type="submit") Mark resolved
+    else
+      p.muted.mt-3 No listing reports yet.
+    h2.mt-5 Contact messages
+    if contacts.length
+      .stack
+        each item in contacts
+          article.panel(class=item.read ? 'is-read' : '')
+            .panel-top
+              h2= item.name
+              span.muted= item.email
+            p= item.message
+            .d-flex.justify-content-between.align-items-center
+              span.muted= item.createdAt.toLocaleString('en-PK')
+              if !item.read
+                form(action=`/admin/contacts/${item._id}/read` method="POST")
+                  input(type="hidden" name="_csrf" value=csrf)
+                  button.btn.btn-quiet.btn-sm(type="submit") Mark read
+    else
+      p.muted No contact messages yet.

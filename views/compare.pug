@@ -1,0 +1,63 @@
+extends layout
+
+block content
+  .container.py-4
+    .page-head
+      h1 Compare vehicles
+      p Choose two or three listings. Prices shown here are the sellers’ asking prices.
+    if vehicles.length === 0
+      .empty-panel
+        h2 Nothing to compare
+        p Use Compare on a vehicle card. You can keep up to three.
+        a.btn.btn-primary(href="/vehicles") Browse vehicles
+    else
+      .table-responsive.compare-wrap
+        table.compare-table
+          thead
+            tr
+              th Specification
+              each vehicle in vehicles
+                th
+                  a(href=`/vehicles/${vehicle._id}`)= [vehicle.brand, vehicle.model].filter(Boolean).join(' ') || 'Vehicle'
+                  form(action=`/compare/${vehicle._id}/remove` method="POST")
+                    input(type="hidden" name="_csrf" value=csrf)
+                    button.linkish(type="submit") Remove
+          tbody
+            tr
+              th Asking price
+              each vehicle in vehicles
+                td= formatPrice(vehicle.price)
+            tr
+              th Year
+              each vehicle in vehicles
+                td= vehicle.modelYear || '—'
+            tr
+              th Mileage
+              each vehicle in vehicles
+                td= (vehicle.mileage != null && vehicle.mileage !== '') ? `${formatNumber(vehicle.mileage)} km` : '—'
+            tr
+              th Engine
+              each vehicle in vehicles
+                td= vehicle.engineCapacity || '—'
+            tr
+              th Fuel
+              each vehicle in vehicles
+                td= vehicle.fuelType || '—'
+            tr
+              th Transmission
+              each vehicle in vehicles
+                td= vehicle.transmission || '—'
+            tr
+              th Condition
+              each vehicle in vehicles
+                td= vehicle.condition || '—'
+            tr
+              th Location
+              each vehicle in vehicles
+                td= vehicle.location || '—'
+            tr
+              th Type
+              each vehicle in vehicles
+                td= vehicle.vehicleType || '—'
+      if vehicles.length < 2
+        p.muted.mt-3 Add at least one more vehicle to compare specifications side by side.
